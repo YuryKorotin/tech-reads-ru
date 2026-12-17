@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инженерные статьи на русском</title>
+<meta name="description" content="Как команды разрабатывают, проверяют и выпускают код. Переводы инженерных статей простым языком со ссылками на оригиналы.">
+<meta property="og:title" content="Инженерные статьи на русском">
+<meta property="og:description" content="Как команды разрабатывают, проверяют и выпускают код. Переводы простым языком со ссылками на оригиналы.">
+<link rel="canonical" href="https://yurykorotin.github.io/tech-reads-ru/">
+<style>
+:root{color-scheme:light dark;--paper:#fcfcf9;--ink:#172335;--note:#526071;--line:#d6dbe0;--accent:#254dc8;--panel:#edf2fa}
+@media(prefers-color-scheme:dark){:root{--paper:#141a22;--ink:#ecf0f5;--note:#bac6d6;--line:#3a4659;--panel:#202c40;--accent:#97b9ff}}
+*{box-sizing:border-box}
+body{width:min(1110px,89%);margin:0 auto 4rem;background:var(--paper);color:var(--ink);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;text-underline-offset:.2em}
+a:hover{text-decoration:underline;text-decoration-thickness:1px}
+header,.brand,.links{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+header{height:5rem;border-bottom:1px solid var(--line);font-size:.92rem}
+.brand{font-weight:700;font-size:1.06rem;letter-spacing:-.03em;gap:.65rem}
+.brand svg{color:var(--accent);width:31px;height:31px}
+h1,h2{font:normal clamp(2.6rem,6.1vw,5.25rem)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.045em;text-wrap:balance}
+h1{margin:0 0 .25em}
+.intro{padding:clamp(2rem,6vw,5rem) 0}
+p{margin:.8rem 0 0;color:var(--note);font-size:clamp(1rem,1.7vw,1.23rem);max-width:39em;text-wrap:pretty}
+article{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 2.15fr;align-items:center;gap:clamp(2rem,5vw,4.6rem);padding:2.5rem 0}
+article+article{border-top:0}
+.cover{width:100%;display:block;background:var(--panel)}
+h2{font-size:clamp(2rem,3.8vw,3rem);margin:.36em 0;letter-spacing:-.033em}
+h2 a{color:inherit}
+h2 a:hover{color:var(--accent);text-decoration:none}
+.meta{text-wrap:balance;color:var(--note);font-size:.94rem}
+.meta b{text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-size:.82rem}
+.links{margin-top:1.4rem;justify-content:flex-start;flex-wrap:wrap;gap:.65rem 1.4rem;font-size:.95rem}
+@media(max-width:760px){header{height:4.2rem;font-size:.84rem;gap:.5rem}.brand{font-size:.93rem;gap:.38rem}.brand svg{width:23px}article{display:block;padding:1.5rem 0 2rem}.cover{max-height:210px;margin-bottom:1.5rem}.intro{padding-block:2.6rem}.links{font-size:.9rem;gap:.75rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M13 7 3 18l10 11M23 7l10 11-10 11M21 3l-6 30"/></svg>Инженерные статьи</div>
+<a href="https://github.com/YuryKorotin/tech-reads-ru">GitHub ↗</a>
+</header>
+<main>
+<div class="intro">
+<h1>Переводы на русский</h1>
+<p>Как команды разрабатывают, проверяют и выпускают код. Простым языком, с примерами и ссылками на оригиналы.</p>
+</div>
+<article>
+<svg class="cover" viewBox="0 0 360 292" fill="none" aria-hidden="true">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="currentColor" opacity=".16"/></pattern></defs>
+<path fill="url(#grid)" d="M0 0h360v292H0z"/>
+<g stroke="currentColor" stroke-width="7">
+<path d="M92 44V250"/>
+<circle cx="92" cy="61" r="13" fill="var(--paper)"/><circle cx="92" cy="230" r="13" fill="var(--paper)"/>
+</g>
+<g stroke="var(--accent)" stroke-width="7">
+<path d="M92 61c0 53 89 9 89 71v27c0 62-89 18-89 71"/>
+<circle cx="181" cy="146" r="14" fill="var(--paper)"/>
+</g>
+<g stroke="var(--accent)" stroke-width="7"><path d="M225 92h73M225 113h44M225 179h67M225 200h53"/></g>
+<path d="m225 141 11 11 23-26" stroke="#148666" stroke-width="7"/>
+</svg>
+<div>
+<div class="meta"><b>Ревью кода</b> ·  Roblox ·  9 декабря 2026 ·  14 мин</div>
+<h2><a href="roblox-ai-code-review/">Как в Roblox доверили ИИ ревью кода и слияние PR</a></h2>
+<p>Агент проверил больше 400 тысяч PR. Как инженеры оценивают его замечания, учат на пропущенных ошибках и решают, когда можно обойтись без ручного ревью?</p>
+<div class="links"><a href="roblox-ai-code-review/"><b>Читать статью →</b></a><a href="https://github.com/YuryKorotin/tech-reads-ru/blob/main/roblox-ai-code-review/README.md">Markdown ↗</a><a href="https://arxiv.org/html/2612.17494v1">Оригинал ↗</a></div>
+</div>
+</article>
+</main>
+</body>
+</html>
