@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Когда 23 секунды в CI экономят неделю до релиза · Инженерные статьи</title>
+<meta name="description" content="Как проверить, ускорили ли агенты выход функций. Пример мобильного релиза, данные CircleCI и опыт Rescale.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Инженерные статьи">
+<meta property="og:title" content="Когда 23 секунды в CI экономят неделю до релиза">
+<meta property="og:description" content="Как проверить, ускорили ли агенты выход функций. Пример мобильного релиза, данные CircleCI и опыт Rescale.">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://yurykorotin.github.io/tech-reads-ru/circleci-delivery-q3-2026/"><meta property="og:url" content="https://yurykorotin.github.io/tech-reads-ru/circleci-delivery-q3-2026/">
+<style>
+:root{color-scheme:light dark;--paper:#fcfcf9;--ink:#172335;--note:#526071;--line:#d6dbe0;--accent:#254dc8;--panel:#edf2fa;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root{--paper:#141a22;--ink:#ecf0f5;--note:#bac6d6;--line:#3a4659;--panel:#202c40;--accent:#97b9ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#progress{position:fixed;z-index:2;inset:0 auto auto 0;height:3px;background:var(--accent);width:0}
+.wrap{width:min(1110px,89%);margin:auto}
+header,footer,.brand,.links{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+header{height:5rem;border-bottom:1px solid var(--line);font-size:.92rem}
+header a,footer a{text-decoration:none}
+header a:hover,footer a:hover{text-decoration:underline}
+.brand{font-weight:700;font-size:1.06rem;letter-spacing:-.03em;gap:.65rem;color:var(--ink)}
+.brand svg{color:var(--accent);width:31px;height:31px}
+.lead{padding:clamp(2rem,5.5vw,4.4rem) 0 clamp(2rem,4vw,3rem);border-bottom:1px solid var(--line)}
+.label,aside strong,summary{font:650 .78rem/1.4 var(--sans);letter-spacing:.105em;text-transform:uppercase;color:var(--accent)}
+.label span{color:var(--note);font-weight:500;letter-spacing:.035em;text-transform:none;font-size:.88rem}
+h1{font:normal clamp(2.6rem,5.75vw,4.7rem)/1.07 var(--serif);letter-spacing:-.044em;margin:.32em 0;max-width:16.5em;text-wrap:balance}
+.lead p{text-wrap:pretty;margin:1.5rem 0 0;color:var(--note);font-size:.97rem}
+.lead em{font-style:normal}
+.columns{display:grid;grid-template-columns:minmax(0,735px) minmax(210px,1fr);gap:clamp(2.5rem,6.8vw,6.3rem)}
+.single{max-width:735px}
+article{min-width:0;font:1.3rem/1.66 var(--serif);overflow-wrap:anywhere;padding-block:2rem 3.5rem}
+article>:first-child{margin-top:0}
+article p{margin:1em 0}
+h2,h3,h4{font-family:var(--sans);font-weight:690;letter-spacing:-.032em;line-height:1.22;text-wrap:balance;scroll-margin-top:1.6rem}
+h2{font-size:clamp(1.7rem,3vw,2.13rem);border-top:1px solid var(--line);margin:2em 0 .65em;padding-top:1.2em}
+h3{font-size:1.49rem;margin:1.8em 0 .7em}
+h4{font-size:1.25rem;margin:1.6em 0 .7em}
+article li{margin:.65em 0;padding-left:.25em}
+article li::marker{font:700 .95rem var(--sans);color:var(--accent)}
+article ul,article ol{padding-left:1.25em}
+blockquote{font:1rem/1.6 var(--sans);color:var(--note);margin:1.6rem 0;padding:.1rem 0 .1rem 1.15rem;border-left:3px solid var(--accent)}
+blockquote p{margin:0}
+
+article p>em:only-child{font-style:normal}
+img,svg,video{max-width:100%;height:auto}
+.scroll,pre,math[display=block]{overflow-x:auto;margin:1.5em 0;max-width:100%}
+code{font: .85em/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:.12em .25em;border-radius:4px}
+pre{padding:1em;background:var(--panel);border-radius:8px;font-size:1rem}
+pre code{padding:0}
+table{width:100%;text-align:left;border-spacing:0;border-collapse:collapse;font:1rem/1.5 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+td,th{padding:.86em .8em;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.9em;background:var(--panel)}
+td:first-child{font-weight:550}
+aside{padding-block:2rem}
+aside nav{position:sticky;top:2rem;max-height:calc(100vh - 4rem);overflow-y:auto}
+aside strong{display:block;color:var(--note);margin-bottom:1rem}
+nav a{display:flex;gap:.8em;color:var(--note);text-decoration:none;font-size:.92rem;line-height:1.35;padding:.5em 0;align-items:baseline}
+nav a span{font: .81rem/1.4 ui-monospace,Menlo,monospace;min-width:1.3em}
+nav a:hover,nav a[aria-current]{color:var(--accent);text-decoration:underline}
+details{display:none}
+footer{padding:1.8rem 0 2.8rem;border-top:1px solid var(--line);font-size:.93rem}
+@media(max-width:940px){.wrap{width:min(88%,735px)}.columns{display:block}aside{display:none}details{display:block;border-bottom:1px solid var(--line);padding:1rem 0}summary{cursor:pointer}details[open] summary{margin-bottom:.6em}}
+@media(max-width:640px){.wrap{width:90%}header{font-size:.81rem;height:4.2rem;gap:.5rem}.brand{font-size:.92rem;gap:.4rem}.brand svg{width:24px}.links{gap:.9rem}.lead p{font-size:.9rem;margin-top:1rem}h1{font-size:clamp(2.05rem,9.1vw,3.2rem);line-height:1.11;margin:.5em 0;letter-spacing:-.038em}h3{font-size:1.32rem}article{padding:1.5rem 0 2.5rem;font:1.16rem/1.59 var(--serif)}blockquote{font-size:.92rem}table{font-size:.89rem}td,th{padding:.65em .5em;hyphens:auto}.wide,.wide tbody,.wide tr,.wide td{display:block;width:100%}.wide thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wide tr{border-block-start:2px solid var(--line);margin-bottom:1rem}.wide td{display:grid;grid-template-columns:34% 1fr;gap:.8em;border-bottom:1px solid var(--line);text-align:left!important;overflow-wrap:anywhere}.wide td::before{content:attr(data-label);font-size:.87em;color:var(--note);font-weight:550}.wide td:first-child{background:var(--panel)}.wide td>*{grid-column:2}}
+@media(max-width:440px){header{flex-wrap:wrap;justify-content:flex-start;gap:.35rem 1rem;height:auto;padding:.85rem 0}.brand{width:100%;justify-content:flex-start}.links{gap:1.4rem} .lead{padding-top:1.65rem}}
+@media print{.wrap{width:100%}.columns{display:block}aside,header,footer,details,#progress{display:none}article{font-size:11pt}body{background:white;color:black}.lead{padding:0 0 1em}h1{font-size:27pt}h2,h3,h4{break-after:avoid}table{font-size:10pt}tr{break-inside:avoid}a{color:inherit}}
+.cutoff{margin:1.75rem 0;border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.6rem);font:1rem/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.setting,.adjust,.ticks{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.setting{flex-wrap:wrap;font-weight:600}
+.adjust{font-size:1.18rem;gap:.8rem}
+.adjust button{font:1.45rem var(--sans);color:var(--accent);border:1px solid var(--line);background:var(--panel);border-radius:50%;width:2.55rem;height:2.55rem;cursor:pointer;touch-action:manipulation}
+.adjust button:disabled{opacity:.42;cursor:default}
+.ticks,#hint{color:var(--note);font-size:.875rem}
+#hint{margin:.5rem 0 1.25rem}
+#start-time{appearance:none;display:block;width:100%;margin:1.15rem 0 .4rem;height:2rem;background:transparent;cursor:pointer;--track:linear-gradient(to right,var(--line) 75.83%,#119775 75.83% 79.67%,var(--line) 79.67%)}
+#start-time::-webkit-slider-runnable-track{height:.6rem;border-radius:.4rem;background:var(--track)}
+#start-time::-webkit-slider-thumb{appearance:none;border:3px solid var(--paper);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent);width:1.25rem;height:1.25rem;margin-top:-.33rem}
+#start-time::-moz-range-track{height:.6rem;border-radius:.4rem;background:var(--track)}
+#start-time::-moz-range-thumb{background:var(--accent);border:3px solid var(--paper);border-radius:50%;width:1rem;height:1rem}
+.finish{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:.25rem .6rem;border-top:1px solid var(--line);padding:.8rem 0}
+.finish span:last-child{text-align:right}
+.finish[data-in-time="true"] span:last-child{color:var(--accent);font-weight:600}
+.result{font-weight:650;background:var(--panel);padding:.95rem 1rem;border-radius:.5rem;margin-top:.4rem}
+@media (max-width:560px){.finish{grid-template-columns:1fr 1fr}.finish b{text-align:right}.finish span:last-child{grid-column:span 2;text-align:left}.setting{display:grid;gap:.85rem}.adjust{gap:.65rem}}
+@media print{.cutoff{display:none}}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+<a href="https://yurykorotin.github.io/tech-reads-ru/" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M13 7 3 18l10 11M23 7l10 11-10 11M21 3l-6 30"/></svg>Инженерные статьи</a>
+<div class="links"><a class="" href="https://github.com/YuryKorotin/tech-reads-ru/blob/main/circleci-delivery-q3-2026/README.md">Markdown ↗</a><a class="" href="https://circleci.com/resources/2026-state-of-software-delivery-q3-pulse/">Отчёт CircleCI ↗</a></div>
+</header>
+<main>
+<div class="lead">
+<div class="label">Разбор · Сроки выпуска <span> ·  7 мин чтения</span></div>
+<h1>Когда 23 секунды в CI экономят неделю до релиза</h1>
+<p><em>Разбор для мобильной команды · 18 декабря 2026 года</em></p>
+</div>
+<details><summary>Содержание</summary><nav aria-label="Разделы статьи"><a class="" href="#1-где-заканчивается-измерение-circleci"><span>01</span>Где заканчивается измерение CircleCI</a><a class="" href="#2-сколько-стоит-опоздание-на-сборку"><span>02</span>Сколько стоит опоздание на сборку</a><a class="" href="#3-почему-агенту-приходится-ждать"><span>03</span>Почему агенту приходится ждать</a><a class="" href="#4-как-улучшить-метрику-ничего-не-ускорив"><span>04</span>Как улучшить метрику, ничего не ускорив</a><a class="" href="#5-как-проверить-эффект-на-следующем-релизе"><span>05</span>Как проверить эффект на следующем релизе</a><a class="" href="#источники-и-границы-сравнения"><span>·</span>Источники и границы сравнения</a></nav></details>
+<div class="columns">
+<article>
+<p>Представьте команду, которая выпускает обновления приложения по средам. Во вторник ровно в полдень она закрывает приём изменений в ближайший релиз. В 11:57:50 запускается последняя обязательная проверка. Ревью уже пройдено, после успешной сборки код попадает в релиз автоматически.</p>
+<p>Если проверка займёт 2 минуты 25 секунд, команда опоздает на 15 секунд. Исправление придётся ждать ещё неделю. Если проверка займёт 2 минуты 2 секунды, до закрытия останется восемь секунд. Пользователи получат исправление уже завтра.</p>
+<p>А если запустить ту же проверку в 11:50, разницы для пользователей не будет.</p>
+<p>Расписание в примере условное. Время проверки взято из <a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=12">отчёта CircleCI за третий квартал 2026 года</a>. Так долго длился типичный процесс в основной ветке в марте и августе соответственно. Медианная длительность сократилась почти на 16%. Чтобы понять, выиграла ли команда хотя бы день, нужно знать, чего она ждала в момент выпуска.</p>
+<h2 id="1-где-заканчивается-измерение-circleci">1. Где заканчивается измерение CircleCI</h2>
+<p>CircleCI видит, когда в репозитории сработал набор заданий непрерывной интеграции (CI). Например, система собрала приложение и прогнала тесты. Такой набор в отчёте называется <em>workflow</em>. В одном проекте их может быть несколько.</p>
+<p>В выборку CircleCI за четыре недели августа вошло больше 22 миллионов таких процессов. В основной ветке <code>main</code> <a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=20">медиана</a> в марте и августе совпала до сотых. В обоих случаях на один процесс приходилось 1,71 запуска в день. А вот <a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=6">95-й процентиль</a> вырос. В марте для 95% процессов частота запусков не превышала 15,6 в день. В августе порог поднялся до 17,7.</p>
+<p>В августе разрыв между 95-м процентилем и медианой достиг 10,4 раза. Это соотношение ничего не говорит о частоте релизов. В мобильной разработке между слиянием кода и первым пользователем могут пройти дни. Новая версия должна пройти проверку магазина, а функция может оставаться выключенной даже после обновления.</p>
+<p>Для оценки времени выхода на рынок (<em>time to market</em>) договоритесь, когда запускать и останавливать часы. В этом примере отсчёт начинается с решения команды выпустить конкретную функцию и заканчивается, когда её получает заданная доля целевой аудитории. Если нас интересуют первые 10% пользователей, дата публикации сборки в магазине годится только в том случае, когда эти 10% уже могут пользоваться функцией.</p>
+<h2 id="2-сколько-стоит-опоздание-на-сборку">2. Сколько стоит опоздание на сборку</h2>
+<p>Вернёмся к нашему вторнику. Пусть в релиз попадает всё, что прошло последнюю проверку к 12:00:00 включительно. Остальные условия оставим одинаковыми.</p>
+<div class="scroll"><table class="wide">
+<thead>
+<tr class="header">
+<th>Старт проверки</th>
+<th>Результат за 2 мин 25 с</th>
+<th>Результат за 2 мин 2 с</th>
+<th>Выигрыш для пользователя</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Старт проверки"><span>11:50:00</span></td>
+<td data-label="Результат за 2 мин 25 с"><span>11:52:25</span></td>
+<td data-label="Результат за 2 мин 2 с"><span>11:52:02</span></td>
+<td data-label="Выигрыш для пользователя"><span>0 дней</span></td>
+</tr>
+<tr class="even">
+<td data-label="Старт проверки"><span>11:57:50</span></td>
+<td data-label="Результат за 2 мин 25 с"><span>12:00:15</span></td>
+<td data-label="Результат за 2 мин 2 с"><span>11:59:52</span></td>
+<td data-label="Выигрыш для пользователя"><span>7 дней</span></td>
+</tr>
+<tr class="odd">
+<td data-label="Старт проверки"><span>11:58:30</span></td>
+<td data-label="Результат за 2 мин 25 с"><span>12:00:55</span></td>
+<td data-label="Результат за 2 мин 2 с"><span>12:00:32</span></td>
+<td data-label="Выигрыш для пользователя"><span>0 дней</span></td>
+</tr>
+</tbody>
+</table></div>
+<section class="cutoff" aria-label="Расчёт даты релиза" hidden>
+  <div class="setting">
+    <label for="start-time">Старт проверки во вторник</label>
+    <div class="adjust">
+      <button type="button" aria-label="На секунду раньше" data-step="-1">−</button>
+      <output for="start-time" id="start-label">11:57:50</output>
+      <button type="button" aria-label="На секунду позже" data-step="1">+</button>
+    </div>
+  </div>
+  <input id="start-time" type="range" min="0" max="600" step="1" value="470" aria-describedby="hint">
+  <div class="ticks" aria-hidden="true"><span>11:50</span><span>11:55</span><span>12:00</span></div>
+  <p id="hint">Передвиньте ползунок или сдвигайте старт кнопками по одной секунде.</p>
+  <div class="race" aria-live="polite" aria-atomic="true">
+    <div class="finish"><span>За 2 мин 25 с</span><b></b><span></span></div>
+    <div class="finish"><span>За 2 мин 2 с</span><b></b><span></span></div>
+    <div class="result"></div>
+  </div>
+</section>
+<p>В этом примере ускорение меняет дату выпуска только для запусков с 11:57:36 по 11:57:58 включительно, если считать с точностью до секунды. Если в 12:00 ещё требуется ручное одобрение и ревьюер придёт после обеда, даже этот выигрыш исчезнет.</p>
+<p>По истории последних релизов можно проверить, сколько раз команда попадала в такой интервал. Возьмите задачи, которые не успели к сроку. Для каждой найдите последнее препятствие перед включением в релиз и время, когда его сняли. Посчитайте, какие задачи успели бы, если бы одна конкретная проверка закончилась раньше. Учитывайте, сколько задач задержал каждый пропущенный выпуск. Одна опоздавшая сборка может отложить сразу несколько исправлений.</p>
+<h2 id="3-почему-агенту-приходится-ждать">3. Почему агенту приходится ждать</h2>
+<p>ИИ-агент подготовил правку, но тесты упали. Разработчик занят ревью чужого кода. Когда он освободится, то откроет журнал и перешлёт агенту сообщение об ошибке. Даже если агент исправит её за минуту, до этого он может час простоять без дела.</p>
+<p>В <a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=19">рабочих ветках проектов на CircleCI</a> медиана восстановления после сбоя выросла с 79 минут 43 секунд в сентябре 2025 года до 85 минут 59 секунд в августе 2026-го. За тот же период в основной ветке она сократилась на 5 минут 27 секунд. Что происходило в конкретной команде между падением теста и исправлением, в отчёте не видно.</p>
+<p>Измерьте отдельно, сколько прошло до первого действия после сбоя и сколько заняло исправление вместе с повторной проверкой. Если час уходит на ожидание, есть смысл дать агенту доступ к журналам и результатам тестов. Если же команда сразу берётся за ошибку, а час длится повторная сборка, стоит посмотреть, какие задания запускаются заново.</p>
+<p>Задержку с разбором ошибок измерили в <a href="https://aws.amazon.com/blogs/machine-learning/how-rescale-built-an-ai-triage-agent-with-strands-agents-and-ai-dlc/">Rescale</a>. Перед еженедельным выпуском инженеры вручную разбирали сбои сквозных тестов. Теперь агент собирает сведения о сбое и предлагает, какой команде передать ошибку. Инженеры проверяют его выводы. По данным Rescale, задержки выпуска из-за разбора таких сбоев сократились на 20%. Насколько изменился полный срок выпуска функции, компания не сообщает.</p>
+<h2 id="4-как-улучшить-метрику-ничего-не-ускорив">4. Как улучшить метрику, ничего не ускорив</h2>
+<p><a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=27">CircleCI считает MER</a> (<em>Merge Efficiency Ratio</em>) за выбранный период. Для этого число запусков в рабочих ветках, где разработчики готовят изменения, делят на число запусков в основной ветке. Медиана за август составила 3,77. У 5% команд с наибольшим общим числом запусков в <code>main</code> коэффициент равен 2,6.</p>
+<p>Допустим, за месяц у команды 400 запусков в рабочих ветках и 100 в основной. MER равен четырём. Теперь добавим 60 ночных запусков в <code>main</code>. Получится 400 делить на 160, то есть 2,5. Коэффициент стал ниже, чем у самых активных команд в выборке, хотя ни одна правка не вышла раньше.</p>
+<p>Поэтому рядом с MER стоит показывать, что запустило сборку. Отдельно посчитайте отправки кода, запуски по расписанию и вызовы через API. Чтобы найти лишние повторы внутри одной задачи, свяжите проверки с конкретным запросом на слияние. Тогда можно увидеть, например, что разработчик трижды перезапустил нестабильный тест на одном и том же коммите.</p>
+<h2 id="5-как-проверить-эффект-на-следующем-релизе">5. Как проверить эффект на следующем релизе</h2>
+<p>Для каждой задачи соберите историю от решения о выпуске до включения функции. Вот где мобильная команда может найти нужные отметки времени.</p>
+<div class="scroll"><table class="wide">
+<thead>
+<tr class="header">
+<th>Событие</th>
+<th>Где искать время</th>
+<th>Что можно проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Событие"><span>Команда решила выпустить функцию</span></td>
+<td data-label="Где искать время"><span>История задачи</span></td>
+<td data-label="Что можно проверить"><span>Сколько дней прошло до начала разработки</span></td>
+</tr>
+<tr class="even">
+<td data-label="Событие"><span>Автор запросил ревью</span></td>
+<td data-label="Где искать время"><span>История запроса на слияние</span></td>
+<td data-label="Что можно проверить"><span>Сколько ждали первого содержательного ответа</span></td>
+</tr>
+<tr class="odd">
+<td data-label="Событие"><span>Упала обязательная проверка</span></td>
+<td data-label="Где искать время"><span>CI и следующий коммит или перезапуск</span></td>
+<td data-label="Что можно проверить"><span>Когда начали разбираться и сколько заняло восстановление</span></td>
+</tr>
+<tr class="even">
+<td data-label="Событие"><span>Код попал в релизную сборку</span></td>
+<td data-label="Где искать время"><span>Состав сборки и история ветки</span></td>
+<td data-label="Что можно проверить"><span>Какие задачи пропустили ближайший выпуск</span></td>
+</tr>
+<tr class="odd">
+<td data-label="Событие"><span>Функция стала доступна выбранной аудитории</span></td>
+<td data-label="Где искать время"><span>Данные о распространении версии и включении функции</span></td>
+<td data-label="Что можно проверить"><span>Сколько времени прошло после сборки</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Свяжите задачу с версией приложения и условием, при котором функция включается. При поэтапном выпуске проверьте, что нужная доля пользователей одновременно получила и версию, и доступ к функции. Складывать время ожидания ревью и время работы CI опасно. Если они шли параллельно, одни и те же минуты попадут в сумму дважды.</p>
+<p>Для первого эксперимента выберите одну повторяющуюся задержку. Например, пусть агент сразу после сбоя прикладывает к запросу на слияние имя упавшего теста и короткий фрагмент журнала без секретов. Ревью и обязательные проверки оставьте прежними.</p>
+<p>Сравните несколько выпусков до и после изменения. Посчитайте медианное время до первого действия после сбоя и от решения о выпуске до включения функции. Сопоставляйте похожие по объёму задачи и указывайте размер выборки. Для задач, которые ещё не попали в релиз, запишите, сколько дней прошло с решения о выпуске. Если считать только выпущенные задачи, самая долгая задержка может вообще не попасть в расчёт. Вместе со сроком до пользователя следите за откатами и срочными исправлениями.</p>
+<p>Вернёмся к проверке в 11:57:50. В журнале CI вы увидите выигранные 23 секунды. В истории релизов найдите версию, в которую попало исправление. Затем проверьте, когда функцию включили для выбранной аудитории. Вот эту дату и стоит сравнить со следующей средой.</p>
+<h2 id="источники-и-границы-сравнения">Источники и границы сравнения</h2>
+<p>Джейкоб Шмитт и Рон Пауэлл, <a href="https://circleci.com/resources/2026-state-of-software-delivery-q3-pulse/">The 2026 State of Software Delivery: Q3 Pulse Report</a>, CircleCI, 21 октября 2026 года. Согласно <a href="https://circleci.com/landing-pages/assets/2026-q3-state-of-software-delivery-report.pdf#page=42">методике на странице 42</a>, в каждом выпуске авторы брали первые 28 дней одного месяца. Для Q1 это сентябрь 2025 года, для Q2 март 2026-го, для Q3 август 2026-го. В выборку вошли проекты на CircleCI, в которых работали как минимум два человека. По этим наблюдениям нельзя установить, какую долю изменений вызвали ИИ-агенты.</p>
+<p>Инженеры Rescale и AWS, <a href="https://aws.amazon.com/blogs/machine-learning/how-rescale-built-an-ai-triage-agent-with-strands-agents-and-ai-dlc/">How Rescale built an AI triage agent with Strands Agents and AI-DLC</a>, 22 октября 2026 года.</p>
+<p>Самостоятельный разбор по открытым данным. Расписание мобильных релизов, расчёт с ночными сборками и план эксперимента служат учебными примерами.</p>
+</article>
+<aside><nav aria-label="Разделы статьи"><strong>Содержание</strong><a class="" href="#1-где-заканчивается-измерение-circleci"><span>01</span>Где заканчивается измерение CircleCI</a><a class="" href="#2-сколько-стоит-опоздание-на-сборку"><span>02</span>Сколько стоит опоздание на сборку</a><a class="" href="#3-почему-агенту-приходится-ждать"><span>03</span>Почему агенту приходится ждать</a><a class="" href="#4-как-улучшить-метрику-ничего-не-ускорив"><span>04</span>Как улучшить метрику, ничего не ускорив</a><a class="" href="#5-как-проверить-эффект-на-следующем-релизе"><span>05</span>Как проверить эффект на следующем релизе</a><a class="" href="#источники-и-границы-сравнения"><span>·</span>Источники и границы сравнения</a></nav></aside>
+</div>
+</main>
+<footer><a class="" href="https://yurykorotin.github.io/tech-reads-ru/">← Все статьи</a><a href="#top">Наверх ↑</a></footer>
+</div>
+<script>
+const bar = document.getElementById('progress');
+const sections = Array.from(document.querySelectorAll('article h2'));
+const anchors = Array.from(document.querySelectorAll('aside a'));
+function update() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = Math.min(100, 100 * scrollY / Math.max(1, end)) + '%';
+  const position = sections.filter(h => h.getBoundingClientRect().top <= 90).length - 1;
+  anchors.forEach((a,i) => {
+    if (i === (end - scrollY < 2 ? anchors.length - 1 : position)) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+}
+addEventListener('scroll', update, {passive:true});
+addEventListener('resize', update);
+update();
+(() => {
+  const panel = document.querySelector('.cutoff');
+  const start = panel.querySelector('input');
+  const steps = panel.querySelectorAll('button');
+  const rows = panel.querySelectorAll('.finish');
+  const clock = seconds => new Date((11 * 3600 + 50 * 60 + seconds) * 1000).toISOString().slice(11, 19);
+  function calculate() {
+    const offset = start.valueAsNumber;
+    const label = clock(offset);
+    panel.querySelector('#start-label').value = label;
+    start.setAttribute('aria-valuetext', label);
+    steps[0].disabled = offset === 0;
+    steps[1].disabled = offset === 600;
+    const onTime = [145, 122].map((duration, i) => {
+      const finish = offset + duration;
+      const eligible = finish <= 600;
+      rows[i].dataset.inTime = String(eligible);
+      rows[i].querySelector('b').textContent = clock(finish);
+      rows[i].lastElementChild.textContent = eligible ? 'В ближайшую среду' : 'На неделю позже';
+      return eligible;
+    });
+    panel.querySelector('.result').textContent = onTime[0] !== onTime[1]
+      ? 'Выигрыш 7 дней. Быстрая сборка успевает к полудню.'
+      : onTime[0] ? 'Выигрыш 0 дней. Обе сборки успевают.' : 'Выигрыш 0 дней. Обе сборки опоздали.';
+  }
+  steps.forEach(button => button.addEventListener('click', () => {
+    start.valueAsNumber += Number(button.dataset.step);
+    calculate();
+  }));
+  start.addEventListener('input', calculate);
+  calculate();
+  panel.hidden = false;
+})();
+</script>
+</body>
+</html>

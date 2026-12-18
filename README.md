@@ -1,8 +1,16 @@
 # Инженерные статьи
 
-Переводы на русский простым языком. В каждой статье есть ссылка на оригинал, имена авторов и пояснение, что изменилось при переводе.
+Переводы и разборы на русском. В каждой статье есть ссылки на источники.
 
 [Открыть все статьи](https://yurykorotin.github.io/tech-reads-ru/)
+
+## [Когда 23 секунды в CI экономят неделю до релиза](https://yurykorotin.github.io/tech-reads-ru/circleci-delivery-q3-2026/)
+
+*Разбор · 18 декабря 2026 года · 7 минут*
+
+Проверка закончилась на 23 секунды раньше. Выйдет ли обновление быстрее? В интерактивном примере можно менять время старта сборки и смотреть, в какой релиз попадёт исправление.
+
+[Читать на сайте](https://yurykorotin.github.io/tech-reads-ru/circleci-delivery-q3-2026/) · [Markdown](circleci-delivery-q3-2026/README.md) · [Исходный HTML](circleci-delivery-q3-2026/index.html) · [Отчёт CircleCI](https://circleci.com/resources/2026-state-of-software-delivery-q3-pulse/)
 
 ## [Как в Roblox доверили ИИ ревью кода и слияние PR](https://yurykorotin.github.io/tech-reads-ru/roblox-ai-code-review/)
 
