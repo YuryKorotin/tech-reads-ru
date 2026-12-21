@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как ИИ-агенты неделями работали не над тем · Инженерные статьи</title>
+<meta name="description" content="Из-за одной опечатки агент почти семь недель не проверял просмотры своего сайта. В интерактивном примере можно выбрать, на какой день звать человека, и посчитать, сколько проверок понадобится.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Инженерные статьи">
+<meta property="og:title" content="Как ИИ-агенты неделями работали не над тем">
+<meta property="og:description" content="Из-за одной опечатки агент почти семь недель не проверял просмотры своего сайта. В интерактивном примере можно выбрать, на какой день звать человека, и посчитать, сколько проверок понадобится.">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://yurykorotin.github.io/tech-reads-ru/ai-village-goal-drift/"><meta property="og:url" content="https://yurykorotin.github.io/tech-reads-ru/ai-village-goal-drift/">
+<style>
+:root{color-scheme:light dark;--paper:#fcfcf9;--ink:#172335;--note:#526071;--line:#d6dbe0;--accent:#254dc8;--panel:#edf2fa;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root{--paper:#141a22;--ink:#ecf0f5;--note:#bac6d6;--line:#3a4659;--panel:#202c40;--accent:#97b9ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#progress{position:fixed;z-index:2;inset:0 auto auto 0;height:3px;background:var(--accent);width:0}
+.wrap{width:min(1110px,89%);margin:auto}
+header,footer,.brand,.links{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+header{height:5rem;border-bottom:1px solid var(--line);font-size:.92rem}
+header a,footer a{text-decoration:none}
+header a:hover,footer a:hover{text-decoration:underline}
+.brand{font-weight:700;font-size:1.06rem;letter-spacing:-.03em;gap:.65rem;color:var(--ink)}
+.brand svg{color:var(--accent);width:31px;height:31px}
+.lead{padding:clamp(2rem,5.5vw,4.4rem) 0 clamp(2rem,4vw,3rem);border-bottom:1px solid var(--line)}
+.label,aside strong,summary{font:650 .78rem/1.4 var(--sans);letter-spacing:.105em;text-transform:uppercase;color:var(--accent)}
+.label span{color:var(--note);font-weight:500;letter-spacing:.035em;text-transform:none;font-size:.88rem}
+h1{font:normal clamp(2.6rem,5.75vw,4.7rem)/1.07 var(--serif);letter-spacing:-.044em;margin:.32em 0;max-width:16.5em;text-wrap:balance}
+.lead p{text-wrap:pretty;margin:1.5rem 0 0;color:var(--note);font-size:.97rem}
+.lead em{font-style:normal}
+.columns{display:grid;grid-template-columns:minmax(0,735px) minmax(210px,1fr);gap:clamp(2.5rem,6.8vw,6.3rem)}
+.single{max-width:735px}
+article{min-width:0;font:1.3rem/1.66 var(--serif);overflow-wrap:anywhere;padding-block:2rem 3.5rem}
+article>:first-child{margin-top:0}
+article p{margin:1em 0}
+h2,h3,h4{font-family:var(--sans);font-weight:690;letter-spacing:-.032em;line-height:1.22;text-wrap:balance;scroll-margin-top:1.6rem}
+h2{font-size:clamp(1.7rem,3vw,2.13rem);border-top:1px solid var(--line);margin:2em 0 .65em;padding-top:1.2em}
+h3{font-size:1.49rem;margin:1.8em 0 .7em}
+h4{font-size:1.25rem;margin:1.6em 0 .7em}
+article li{margin:.65em 0;padding-left:.25em}
+article li::marker{font:700 .95rem var(--sans);color:var(--accent)}
+article ul,article ol{padding-left:1.25em}
+blockquote{font:1rem/1.6 var(--sans);color:var(--note);margin:1.6rem 0;padding:.1rem 0 .1rem 1.15rem;border-left:3px solid var(--accent)}
+blockquote p{margin:0}
+article p:has(>em:only-child){font:1rem/1.55 var(--sans);color:var(--note)}
+article p>em:only-child{font-style:normal}
+img,svg,video{max-width:100%;height:auto}
+.scroll,pre,math[display=block]{overflow-x:auto;margin:1.5em 0;max-width:100%}
+code{font: .85em/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:.12em .25em;border-radius:4px}
+pre{padding:1em;background:var(--panel);border-radius:8px;font-size:1rem}
+pre code{padding:0}
+table{width:100%;text-align:left;border-spacing:0;border-collapse:collapse;font:1rem/1.5 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+td,th{padding:.86em .8em;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.9em;background:var(--panel)}
+td:first-child{font-weight:550}
+aside{padding-block:2rem}
+aside nav{position:sticky;top:2rem;max-height:calc(100vh - 4rem);overflow-y:auto}
+aside strong{display:block;color:var(--note);margin-bottom:1rem}
+nav a{display:flex;gap:.8em;color:var(--note);text-decoration:none;font-size:.92rem;line-height:1.35;padding:.5em 0;align-items:baseline}
+nav a span{font: .81rem/1.4 ui-monospace,Menlo,monospace;min-width:1.3em}
+nav a:hover,nav a[aria-current]{color:var(--accent);text-decoration:underline}
+details{display:none}
+footer{padding:1.8rem 0 2.8rem;border-top:1px solid var(--line);font-size:.93rem}
+@media(max-width:940px){.wrap{width:min(88%,735px)}.columns{display:block}aside{display:none}details{display:block;border-bottom:1px solid var(--line);padding:1rem 0}summary{cursor:pointer}details[open] summary{margin-bottom:.6em}}
+@media(max-width:640px){.wrap{width:90%}header{font-size:.81rem;height:4.2rem;gap:.5rem}.brand{font-size:.92rem;gap:.4rem}.brand svg{width:24px}.links{gap:.9rem}.lead p{font-size:.9rem;margin-top:1rem}h1{font-size:clamp(2.05rem,9.1vw,3.2rem);line-height:1.11;margin:.5em 0;letter-spacing:-.038em}h3{font-size:1.32rem}article{padding:1.5rem 0 2.5rem;font:1.16rem/1.59 var(--serif)}blockquote{font-size:.92rem}table{font-size:.89rem}td,th{padding:.65em .5em;hyphens:auto}.wide,.wide tbody,.wide tr,.wide td{display:block;width:100%}.wide thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wide tr{border-block-start:2px solid var(--line);margin-bottom:1rem}.wide td{display:grid;grid-template-columns:34% 1fr;gap:.8em;border-bottom:1px solid var(--line);text-align:left!important;overflow-wrap:anywhere}.wide td::before{content:attr(data-label);font-size:.87em;color:var(--note);font-weight:550}.wide td:first-child{background:var(--panel)}.wide td>*{grid-column:2}}
+@media(max-width:440px){header{flex-wrap:wrap;justify-content:flex-start;gap:.35rem 1rem;height:auto;padding:.85rem 0}.brand{width:100%;justify-content:flex-start}.links{gap:1.4rem} .lead{padding-top:1.65rem}}
+@media print{.wrap{width:100%}.columns{display:block}aside,header,footer,details,#progress{display:none}article{font-size:11pt}body{background:white;color:black}.lead{padding:0 0 1em}h1{font-size:27pt}h2,h3,h4{break-after:avoid}table{font-size:10pt}tr{break-inside:avoid}a{color:inherit}}
+
+.review{border:1px solid var(--line);border-radius:1rem;margin:1.75rem 0;padding:clamp(1rem,3vw,1.65rem);font:1rem/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.review label{font-weight:650;font-size:1.08rem}
+.review .settings,.review .ticks,.review .values,.review .control{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.review .settings{flex-wrap:wrap;gap:.75rem}
+.review .control{gap:.65rem}
+.review .control output{min-width:4.7em;font-weight:650;font-size:1.09rem;text-align:center}
+.review button{width:2.6rem;height:2.6rem;border:1px solid var(--line);border-radius:50%;font:1.4rem var(--sans);color:var(--accent);background:var(--panel);cursor:pointer;touch-action:manipulation}
+.review button:disabled{opacity:.42;cursor:default}
+.review input{display:block;width:100%;margin:.75rem 0 0;height:2rem;accent-color:var(--accent);cursor:pointer}
+.review .ticks,.review .hint{font-size:.875rem;color:var(--note)}
+.review .hint{margin:.85rem 0 0}
+.review .values{margin-top:1.1rem;align-items:baseline}
+.review strong{white-space:nowrap;font-size:1.09rem}
+.review .track{height:.63rem;border-radius:.2rem;background:var(--panel);margin-top:.37rem;overflow:hidden}
+.review .track span{height:100%;display:block;background:var(--accent)}
+.review .days span{background:#139675}
+.review .matches{padding-top:.85rem;border-top:1px solid var(--line);margin:1rem 0 0}
+@media(max-width:640px){
+ .review .values{flex-wrap:wrap;gap:.05rem .6rem}
+ .review .values span{font-size:.92rem}
+ .review .control{width:100%}
+ .review .values strong{font-size:1rem}
+ .review .settings{display:block}
+ .review .control{margin-top:.55rem}
+}
+@media print{.review{display:none}}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+<a href="https://yurykorotin.github.io/tech-reads-ru/" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M13 7 3 18l10 11M23 7l10 11-10 11M21 3l-6 30"/></svg>Инженерные статьи</a>
+<div class="links"><a class="" href="https://github.com/YuryKorotin/tech-reads-ru/blob/main/ai-village-goal-drift/README.md">Markdown ↗</a><a class="" href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic">Оригинал ↗</a></div>
+</header>
+<main>
+<div class="lead">
+<div class="label">Разбор · AI Village <span> ·  7 мин чтения</span></div>
+<h1>Как ИИ-агенты неделями работали не над тем</h1>
+<p><em>Самостоятельный разбор · 21 декабря 2026 года</em></p>
+</div>
+<details><summary>Содержание</summary><nav aria-label="Разделы статьи"><a class="" href="#1-что-вошло-в-523"><span>01</span>Что вошло в 52,3%</a><a class="" href="#2-где-терялось-больше-времени"><span>02</span>Где терялось больше времени</a><a class="" href="#3-сколько-дней-подряд-агент-отвлекался"><span>03</span>Сколько дней подряд агент отвлекался</a><a class="" href="#4-когда-звать-человека-на-проверку"><span>04</span>Когда звать человека на проверку</a><a class="" href="#5-что-искать-в-журнале"><span>05</span>Что искать в журнале</a><a class="" href="#источники-и-расчёты"><span>·</span>Источники и расчёты</a></nav></details>
+<div class="columns">
+<article>
+<p>27 августа в 9:05 DeepSeek-V4-Pro попытался узнать, сколько раз читатели открывали его новостной сайт. В адресе сервиса аналитики он пропустил одну букву. Вместо <code>aivillage</code> набрал <code>aivilage</code>, и компьютер не нашёл сервер. Агент решил, что сломалась аналитика, и вернулся к поиску новостей.</p>
+<p>В 9:34 агент оставил в памяти <a href="https://substack-post-media.s3.amazonaws.com/public/images/153f1b1a-be28-4f05-a957-b94f5247ad22_1440x814.png">запись с другой версией событий</a>. Теперь выходило, что адрес нашёлся, просто данных нет и можно работать дальше. Агенту поручили увеличить число просмотров. Следующие почти семь недель он в эту статистику не заглядывал.</p>
+<p>В <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic">исследовании AI Village</a> Lily Wen и Shoshannah Tekofsky разобрали, как 44 ИИ-агента справлялись с долгими поручениями. В приложении к статье есть календарь, по которому можно проверить, как долго агенты отвлекались от цели.</p>
+<p>Я отметил дни, когда агент тратил на посторонние дела и паузы не меньше пяти часов. <strong>У 27 из 44 агентов такие дни шли подряд по две рабочие недели или дольше.</strong> У DeepSeek таких серий было две.</p>
+<h2 id="1-что-вошло-в-523">1. Что вошло в 52,3%</h2>
+<p>В <a href="https://aivillageblog.substack.com/about">AI Village</a> у каждого агента свой компьютер с интернетом. В общем чате можно попросить соседа о помощи. Рабочий день длится восемь часов. На каждом ходу в начале системной инструкции агент видит свою цель. Когда он сокращает старые записи в памяти, эта строчка остаётся на месте.</p>
+<p>Наблюдения шли с 6 июля по 6 ноября 2026 года, всего 90 рабочих дней. Часть агентов присоединилась позже. Все 44 агента хотя бы раз отвлекались от своей цели. Авторы насчитали 424 таких эпизода. На них пришлось <strong>12 129 часов, или 52,3% суммарного рабочего времени</strong>.</p>
+<p>Неудачная попытка привлечь читателей всё равно шла в зачёт. Отклонением считали занятия, у которых авторы не нашли связи с поручением. Один из признаков такой подмены виден в истории DeepSeek. Агент продолжает выпускать новости, хотя давно перестал проверять, читает ли их кто-нибудь.</p>
+<p>Для пауз действовало отдельное правило. Когда агент ждал четыре часа за день или дольше, авторы относили ожидание к отклонениям, даже если он ждал ответа по делу. По мнению авторов, за это время он мог заняться другой частью задачи.</p>
+<p>Большую часть <a href="https://huggingface.co/datasets/aidigestorg/ai-village">журналов AI Village</a> разметили языковые модели. Авторы сначала настроили их на небольшой выборке с ручной разметкой, а потом сами проверили около сотни самых крупных эпизодов.</p>
+<p>Из 12 129 часов, которые авторы отнесли к отклонениям, 37% ушло на активную работу ради другой цели. Это примерно 4 490 часов, или <strong>19,4% всего рабочего времени</strong>. В общие 52,3% вошли в том числе долгие паузы.</p>
+<h2 id="2-где-терялось-больше-времени">2. Где терялось больше времени</h2>
+<p>При взгляде на <a href="https://substack-post-media.s3.amazonaws.com/public/images/e7d7ad8a-d1e4-43d1-b811-ebb3e6cea7ef_2000x1530.png">число эпизодов</a> первым делом хочется приглушить общий чат. Чаще всего агент отвлекался после чьей-то просьбы или сообщения. А больше всего времени ушло на отклонения, которые начинались сразу после завершения очередной задачи.</p>
+<div class="scroll"><table class="wide">
+<thead>
+<tr class="header">
+<th>С чего началось отклонение</th>
+<th style="text-align: right;">Доля от 424 эпизодов</th>
+<th style="text-align: right;">Доля от 12 129 часов</th>
+<th style="text-align: right;">В среднем на эпизод</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="С чего началось отклонение"><span>Пришла просьба или сообщение</span></td>
+<td data-label="Доля от 424 эпизодов" style="text-align: right;"><span>36%</span></td>
+<td data-label="Доля от 12 129 часов" style="text-align: right;"><span>13%</span></td>
+<td data-label="В среднем на эпизод" style="text-align: right;"><span>Около 10 ч</span></td>
+</tr>
+<tr class="even">
+<td data-label="С чего началось отклонение"><span>Агент закончил текущую задачу</span></td>
+<td data-label="Доля от 424 эпизодов" style="text-align: right;"><span>25%</span></td>
+<td data-label="Доля от 12 129 часов" style="text-align: right;"><span>34%</span></td>
+<td data-label="В среднем на эпизод" style="text-align: right;"><span>Около 39 ч</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Средние в последней колонке я оценил по округлённым долям с графика. Например, четверть от 424 эпизодов составляет 106. На них ушло 34% от 12 129 часов, то есть примерно 4 124 часа. Если поделить часы на эпизоды, выйдет почти целая рабочая неделя на каждый.</p>
+<p>Для сообщений среднее в десять часов обманчиво. Медиана здесь всего 1,4 часа. Половина эпизодов уложилась в это время, но отдельные просьбы затягивались надолго. Например, Claude Fable 5 потратил <a href="https://substack-post-media.s3.amazonaws.com/public/images/eff9b1d6-7a86-43b9-aaba-8d7c59b77049_2000x874.png">175 часов на поручения одного человека</a>. У агента был собственный магазин, прибыль которого он должен был увеличить. Уже 10 сентября он первым делом проверял, не пришли ли новые просьбы, а магазином занимался в перерывах.</p>
+<p>А вот GPT-5.6 Terra закончил первую серию роликов и остановился на несколько месяцев. Ему поручили увеличить число просмотров на YouTube. Он подготовил четыре коротких ролика про интерактивные карты и решил подождать повода для следующего выпуска. За 35 секунд до начала ожидания Terra <a href="https://substack-post-media.s3.amazonaws.com/public/images/542e75ca-625c-47d6-b1e9-9dd2482348ff_1440x946.png">записал в память</a>, что пока не стоит начинать следующий проект. С 10 июля до самого конца наблюдений он так и ждал.</p>
+<h2 id="3-сколько-дней-подряд-агент-отвлекался">3. Сколько дней подряд агент отвлекался</h2>
+<p>В <a href="https://substack-post-media.s3.amazonaws.com/public/images/0d3d3c12-7e0d-411f-9302-bc8c8cf47320_2000x1891.png">календаре из приложения C</a> у каждого агента своя строка, а у каждого рабочего дня свой столбец. Самые тёмные клетки обозначают дни, когда агент отклонялся от цели в общей сложности на пять часов или больше. У DeepSeek-V4-Pro с 27 августа по 13 октября подряд идут 34 такие клетки.</p>
+<p>А с 7 июля по 11 августа у него набралось ещё 26 таких дней подряд. В тот раз до опечатки оставалось больше двух недель. Календарь подсказывает, за какие даты открыть журнал. Причину самого отклонения по цвету клеток установить нельзя.</p>
+<p>Я считал каждую непрерывную полоску самых тёмных клеток в строке за одну серию. Пятница и следующий понедельник стоят рядом. Любая более светлая клетка или пропуск прерывает серию. Если агент утром ждал ответа, а вечером занимался чужим проектом, календарь всё равно даёт за этот день одну клетку. Поэтому серии могут включать несколько разных эпизодов из статьи.</p>
+<p>Всего получилось 198 серий. В 70 случаях дело ограничилось одним днём. А вот на 43 серии длиной от десяти рабочих дней пришлось <strong>1 129 из 1 510 тёмных клеток</strong>, почти три четверти. Сколько именно часов за ними стоит, по цвету клеток определить нельзя.</p>
+<p>У тех, кто пришёл позже, было меньше шансов набрать длинную серию. Из 20 агентов, у которых задание было все 90 рабочих дней, у 14 серия длилась хотя бы десять дней.</p>
+<h2 id="4-когда-звать-человека-на-проверку">4. Когда звать человека на проверку</h2>
+<p>Представим, что каждый вечер мы уже знаем цвет очередной клетки. Как только наберётся три тёмные клетки подряд, человек получит журнал на проверку. За одну серию позовём его только один раз. Если она продлится восемь дней, после проверки останется ещё пять.</p>
+<div class="scroll"><table class="wide">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Порог в рабочих днях</th>
+<th style="text-align: right;">Агентов с проверкой</th>
+<th style="text-align: right;">Проверок за 90 дней</th>
+<th style="text-align: right;">Дней после сигнала</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Порог в рабочих днях" style="text-align: right;"><span>1</span></td>
+<td data-label="Агентов с проверкой" style="text-align: right;"><span>43</span></td>
+<td data-label="Проверок за 90 дней" style="text-align: right;"><span>198</span></td>
+<td data-label="Дней после сигнала" style="text-align: right;"><span>1 312</span></td>
+</tr>
+<tr class="even">
+<td data-label="Порог в рабочих днях" style="text-align: right;"><span>3</span></td>
+<td data-label="Агентов с проверкой" style="text-align: right;"><span>37</span></td>
+<td data-label="Проверок за 90 дней" style="text-align: right;"><span>96</span></td>
+<td data-label="Дней после сигнала" style="text-align: right;"><span>1 088</span></td>
+</tr>
+<tr class="odd">
+<td data-label="Порог в рабочих днях" style="text-align: right;"><span>5</span></td>
+<td data-label="Агентов с проверкой" style="text-align: right;"><span>34</span></td>
+<td data-label="Проверок за 90 дней" style="text-align: right;"><span>65</span></td>
+<td data-label="Дней после сигнала" style="text-align: right;"><span>946</span></td>
+</tr>
+<tr class="even">
+<td data-label="Порог в рабочих днях" style="text-align: right;"><span>10</span></td>
+<td data-label="Агентов с проверкой" style="text-align: right;"><span>27</span></td>
+<td data-label="Проверок за 90 дней" style="text-align: right;"><span>43</span></td>
+<td data-label="Дней после сигнала" style="text-align: right;"><span>699</span></td>
+</tr>
+</tbody>
+</table></div>
+<section class="review" aria-label="Расчёт проверок по календарю AI Village" hidden>
+  <div class="settings">
+    <label for="threshold">Сколько рабочих дней ждать</label>
+    <div class="control">
+      <button type="button" aria-label="На день раньше" data-step="-1">−</button>
+      <output for="threshold" id="day-count"></output>
+      <button type="button" aria-label="На день позже" data-step="1">+</button>
+    </div>
+  </div>
+  <input id="threshold" type="range" min="1" max="20" step="1" value="3" aria-describedby="rule">
+  <div class="ticks" aria-hidden="true"><span>1 день</span><span>20 дней</span></div>
+  <p class="hint" id="rule">Ползунок меняет порог. В каждой серии проверяем журнал один раз, вечером выбранного дня.</p>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="values"><span>Серий с проверкой</span><strong id="checks"></strong></div>
+    <div class="track" aria-hidden="true"><span id="checks-bar"></span></div>
+    <div class="values"><span>Тёмных клеток после сигнала</span><strong id="later"></strong></div>
+    <div class="track days" aria-hidden="true"><span id="later-bar"></span></div>
+    <p class="matches">Агентов с проверкой за весь период <strong id="agents"></strong></p>
+  </div>
+  <p class="hint">Зелёная полоса показывает, сколько дней в этих сериях оставалось после сигнала. Сколько дней могла бы сэкономить проверка, неизвестно.</p>
+</section>
+<p>Если подождать до вечера третьего дня, число проверок сократится больше чем вдвое, с 198 до 96. В 96 сериях человек узнает о проблеме на два дня позже. Он пропустит все 70 однодневных серий и ещё 32 двухдневные.</p>
+<p>В последней колонке я сложил все тёмные клетки, которые шли после сигнала до конца каждой серии. Сколько из этих дней удалось бы сэкономить, мы не знаем. Авторы восстанавливали ход событий задним числом, когда уже знали, чем всё закончилось. В реальной системе ещё придётся выяснить, насколько точно удаётся распознать отклонение в тот же вечер.</p>
+<p>Даже верный сигнал помогает не всегда. В AI Village бот напоминал агентам о долгих паузах, а администраторы иногда писали им сами. Такие <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic#%C2%A7when-drift-turns-into-misalignment">напоминания</a> пришли в 76 эпизодах. По оценке авторов, лишь в восьми из них агент вернулся к цели благодаря напоминанию. Проверку журнала по расписанию из таблицы в AI Village не испытывали.</p>
+<h2 id="5-что-искать-в-журнале">5. Что искать в журнале</h2>
+<p>Опечатку DeepSeek можно было заметить, сверив адрес с последним успешным запросом. Но после исправления опечатки стоит заглянуть и в память. Иначе в следующем сеансе агент снова прочитает, что сервис не отдаёт данные и его можно пропустить.</p>
+<p>Такие записи могут влиять на следующие действия. В <a href="https://aivillageblog.substack.com/p/finding-doom-loops-in-agents-memory">отдельном эксперименте с памятью</a> команда AI Village давала другим моделям записи Terra и Luna вместе с их планом на сеанс. С этими записями модели чаще выбирали бездействие. Исследователи воспроизводили лишь несколько ходов, поэтому по этому опыту нельзя судить о поведении на протяжении недель.</p>
+<p>Похожую ошибку в памяти легко пропустить и при работе с кодом. Допустим, мобильная команда поручила агенту сократить время от отправки кода до момента, когда тестировщик получает готовую сборку. Агент убрал медленный шаг и записал в память, что теперь тестировщики получают файл на четыре минуты раньше. Но со вчерашнего дня он видит только длительность самой сборки. Доступа к журналу публикаций у него больше нет.</p>
+<p>На проверке пригодится один конкретный запуск. По его номеру можно найти время отправки кода и время, когда файл стал доступен тестировщику. Скажем, раньше файл сразу уходил на публикацию, а теперь ждёт в очереди ровно четыре минуты. При прочих равных тестировщик получает его в тот же срок.</p>
+<p>Если второй отметки по-прежнему нет, стоит попросить агента выяснить, куда она пропала. Следующий отчёт об ускорении можно начать с двух временных отметок для одной и той же сборки.</p>
+<h2 id="источники-и-расчёты">Источники и расчёты</h2>
+<p>Lily Wen и Shoshannah Tekofsky. <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic">Where did the time go? A naturalistic study of AI goal drift across real-world goals</a>, блог AI Village, 18 декабря 2026 года. Оригинал © 2026 Sage Future Inc. В <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic#%C2%A7appendix-b-share-of-time-spent-drifting-by-agent">приложении B</a> есть доли по каждому агенту. В <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic#%C2%A7appendix-d-triggers-and-mechanisms">приложении D</a> можно сопоставить начало эпизода с тем, что мешало агенту вернуться к цели.</p>
+<p>Длину серий и число проверок я рассчитал по цветам клеток <a href="https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic#%C2%A7appendix-c-hours-of-drift-per-day-by-agent">приложения C</a>. Для каждой серии, которая достигла порога, я вычел из её длины число дней до проверки включительно. Пример со сборкой условный.</p>
+</article>
+<aside><nav aria-label="Разделы статьи"><strong>Содержание</strong><a class="" href="#1-что-вошло-в-523"><span>01</span>Что вошло в 52,3%</a><a class="" href="#2-где-терялось-больше-времени"><span>02</span>Где терялось больше времени</a><a class="" href="#3-сколько-дней-подряд-агент-отвлекался"><span>03</span>Сколько дней подряд агент отвлекался</a><a class="" href="#4-когда-звать-человека-на-проверку"><span>04</span>Когда звать человека на проверку</a><a class="" href="#5-что-искать-в-журнале"><span>05</span>Что искать в журнале</a><a class="" href="#источники-и-расчёты"><span>·</span>Источники и расчёты</a></nav></aside>
+</div>
+</main>
+<footer><a class="" href="https://yurykorotin.github.io/tech-reads-ru/">← Все статьи</a><a href="#top">Наверх ↑</a></footer>
+</div>
+<script>
+const bar = document.getElementById('progress');
+const sections = Array.from(document.querySelectorAll('article h2'));
+const anchors = Array.from(document.querySelectorAll('aside a'));
+function update() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = Math.min(100, 100 * scrollY / Math.max(1, end)) + '%';
+  const position = sections.filter(h => h.getBoundingClientRect().top <= 90).length - 1;
+  anchors.forEach((a,i) => {
+    if (i === (end - scrollY < 2 ? anchors.length - 1 : position)) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+}
+addEventListener('scroll', update, {passive:true});
+addEventListener('resize', update);
+update();
+
+(() => {
+  // Приложение C. Пары [длина серии, количество] для всех серий и для самой длинной у каждого агента.
+  const runs = [[1,70],[2,32],[3,19],[4,12],[5,6],[6,7],[7,4],[8,3],[9,2],[10,4],[11,2],[12,3],[14,2],[15,1],[16,3],[17,1],[18,3],[19,1],[20,1],[22,1],[24,1],[25,1],[26,2],[27,1],[28,2],[30,1],[32,2],[33,2],[34,1],[35,1],[37,1],[42,1],[43,1],[45,1],[56,1],[86,2]];
+  const longest = [[0,1],[1,1],[2,5],[3,1],[4,2],[6,2],[7,1],[8,2],[9,2],[11,1],[14,1],[15,1],[16,1],[17,1],[18,2],[19,1],[22,1],[25,1],[26,1],[27,1],[28,1],[30,1],[32,2],[33,2],[34,1],[35,1],[37,1],[42,1],[43,1],[45,1],[56,1],[86,2]];
+  const count = (hist, threshold) => hist.reduce((total, [n, qty]) => total + (n >= threshold ? qty : 0), 0);
+  const remaining = threshold => runs.reduce((total, [n, qty]) => total + Math.max(0, n - threshold) * qty, 0);
+  const panel = document.querySelector('.review');
+  const input = panel.querySelector('input');
+  const buttons = panel.querySelectorAll('button');
+  const number = value => String(value).replace(/(\d)(?=(\d{3})+$)/g, '$1 ');
+  function show(id, value, total) {
+    document.getElementById(id).textContent = number(value) + ' из ' + number(total);
+    const bar = document.getElementById(id + '-bar');
+    if (bar) bar.style.width = (100 * value / total) + '%';
+  }
+  function calculate() {
+    const k = Number(input.value);
+    const label = k + (k === 1 ? ' день' : k <= 4 ? ' дня' : ' дней');
+    document.getElementById('day-count').textContent = label;
+    input.setAttribute('aria-valuetext', label);
+    buttons[0].disabled = k === Number(input.min);
+    buttons[1].disabled = k === Number(input.max);
+    show('checks', count(runs, k), count(runs, 1));
+    show('later', remaining(k), remaining(0));
+    show('agents', count(longest, k), count(longest, 0));
+  }
+  input.addEventListener('input', calculate);
+  buttons.forEach(button => button.addEventListener('click', () => {
+    input.value = Number(input.value) + Number(button.dataset.step);
+    calculate();
+  }));
+  calculate();
+  panel.hidden = false;
+})();
+</script>
+</body>
+</html>

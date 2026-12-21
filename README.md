@@ -4,6 +4,14 @@
 
 [Открыть все статьи](https://yurykorotin.github.io/tech-reads-ru/)
 
+## [Как ИИ-агенты неделями работали не над тем](https://yurykorotin.github.io/tech-reads-ru/ai-village-goal-drift/)
+
+*Разбор · 21 декабря 2026 года · 7 минут*
+
+Из-за одной опечатки агент почти семь недель не проверял просмотры своего сайта. В интерактивном примере можно выбрать, на какой день звать человека, и посчитать, сколько проверок понадобится.
+
+[Читать на сайте](https://yurykorotin.github.io/tech-reads-ru/ai-village-goal-drift/) · [Markdown](ai-village-goal-drift/README.md) · [Исходный HTML](ai-village-goal-drift/index.html) · [Исследование AI Village](https://aivillageblog.substack.com/p/where-did-the-time-go-a-naturalistic)
+
 ## [Когда 23 секунды в CI экономят неделю до релиза](https://yurykorotin.github.io/tech-reads-ru/circleci-delivery-q3-2026/)
 
 *Разбор · 18 декабря 2026 года · 7 минут*
